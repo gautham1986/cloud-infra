@@ -1,0 +1,22 @@
+# Terraform working files: never commit these
+*.tfvars
+*.tfvars.json
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash*.log
+
+# Local Terraform inputs and credentials
+*.tfvars
+*.tfvars.json
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
