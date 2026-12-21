@@ -1,0 +1,28 @@
+#!/bin/bash
+# =============================================================================
+# STEP 8 · first-boot script for each nginx server (a Terraform template)
+#
+# cloud-init runs this once, as root, the first time a server starts.
+# Terraform fills in ${bucket} and ${region} before sending it.
+# Write one command under each numbered comment. The guide has the answers.
+# This file needs no switching on: compute.tf reads it once you fill user_data.
+# =============================================================================
+set -euxo pipefail   # stop at the first error and log every command
+
+# 1. Install nginx and start it now and at every boot
+#    (apt update, apt install nginx, systemctl enable --now nginx;
+#     add -o DPkg::Lock::Timeout=300 so apt waits if it's busy on first boot)
+
+
+# 2. Install the AWS CLI (on Ubuntu 24.04 it comes as a snap)
+#    (wait for snapd to finish starting, then snap install aws-cli --classic)
+
+
+# 3. Copy the site from the S3 bucket into nginx's web folder, now
+#    (aws s3 sync from s3://${bucket} to /var/www/html, deleting extra files,
+#     using --region ${region})
+
+
+# 4. Repeat that copy every 5 minutes with a cron file
+#    (write a line into /etc/cron.d/site-sync)
+

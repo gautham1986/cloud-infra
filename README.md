@@ -1,29 +1,27 @@
-# Terraform rewrite: start here
+# Assessment 1: practice build
 
-Fill the files in this order. Each file explains what to fill at the top.
+An empty copy of the Assessment 1 project. Every resource block is here, but every value is blank, so you can type the whole stack in yourself, one step at a time, following the **Assessment 1 step-by-step build guide**.
 
-| Step | File | What it holds |
+## How the files work
+
+- **Every file starts switched off.** It is wrapped in a comment, so Terraform ignores it. To switch a file on, delete its line that starts with `/* ====` and its line that ends with `==== */`.
+- **`""` is a value to type, `[]` a list, `{}` a map.** The comment at the end of each line says what belongs there.
+- **Run Terraform only inside this folder:** `cd ~/assesement-1/practice`.
+
+## Fill order
+
+| Step | Switch on and fill | Expected `plan` |
 |---|---|---|
-| 1 | `versions.tf` | Terraform version and provider versions |
-| 2 | `backend.tf` | Where state is stored (must match the old code) |
-| 3 | `providers.tf` | Provider settings, then run `terraform init` |
-| 4 | `variables.tf` + `terraform.tfvars` | Inputs and their values |
-| 5 | `locals.tf` | Reusable computed values |
-| 6 | `data.tf` | Lookups of things that already exist |
-| 7 | `main.tf` | Resources, one at a time |
-| 8 | `outputs.tf` | Values to print or share |
-| 9 | `moved.tf` | Only if you renamed a resource |
+| 1 | `versions.tf` | `terraform init` succeeds |
+| 2 | `variables.tf`, `terraform.tfvars` | No changes |
+| 3 | `providers.tf`, `data.tf`, `locals.tf`, `outputs.tf` (first two outputs) | Changes to Outputs only |
+| 4 | `network.tf` | 11 to add |
+| 5 | `routing.tf` | 16 to add |
+| 6 | `security.tf` | 8 to add |
+| 7 | `s3.tf`, `iam.tf`, output `site_bucket` | 7 to add |
+| 8 | `compute.tf`, `scripts/user_data.sh.tftpl`, output `instance_ids` | 3 to add |
+| 9 | `tls.tf`, output `certificate_arn` | 3 to add |
+| 10 | `alb.tf`, outputs `alb_dns_name`, `alb_url` | 7 to add |
+| 11 | `backend.tf` | No changes after `init -migrate-state` |
 
-Every word in CAPITALS (like `PROVIDER_NAME`) is a placeholder: replace it.
-Every `""` is an empty value: fill it in.
-
-After each step:
-
-```bash
-terraform fmt        # tidies formatting
-terraform validate   # checks syntax and references
-terraform plan       # goal: "No changes."
-```
-
-If `plan` shows `destroy` or `must be replaced`, stop and check what changed.
-# cloud-infra
+Total: 55 resources. Run `terraform destroy` at the end of every session.
