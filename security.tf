@@ -1,87 +1,80 @@
 # =============================================================================
 # STEP 6 · security.tf · firewalls for the load balancer and the servers
-#
-# This file is switched OFF. To switch it ON, delete the line that starts
-# with "/* ====" below and the line that ends with "==== */" at the bottom.
-# Each rule uses EITHER cidr_ipv4 (an address range) OR
-# referenced_security_group_id (another group), never both.
-# =============================================================================
-/* ==== DELETE THIS LINE TO SWITCH THE FILE ON ====
+
 
 # ================= Load balancer security group =================
 resource "aws_security_group" "alb" {
-  name        = ""   # "<name prefix>-alb-sg"
-  description = ""   # what this group allows
-  vpc_id      = ""   # the VPC's id
+  name        = "${local.name_prefix}-alb-sg"           # "<name prefix>-alb-sg"
+  description = "ALB: HTTP and HTTPS from the internet" # what this group allows
+  vpc_id      = aws_vpc.main.id                         # the VPC's id
 
   tags = {
-    Name = ""   # same as name
+    Name = "${local.name_prefix}-alb-sg" # 
   }
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
-  security_group_id = ""   # the group this rule belongs to
-  description       = ""
-  cidr_ipv4         = ""   # from anywhere
-  ip_protocol       = ""   # tcp
-  from_port         = ""   # HTTP's port
-  to_port           = ""   # same as from_port
+  security_group_id = aws_security_group.alb.id # the group this rule belongs to
+  description       = "HTTP from anywhere"
+  cidr_ipv4         = "0.0.0.0/0" # from anywhere
+  ip_protocol       = "tcp"       # tcp
+  from_port         = 80          # HTTP's port
+  to_port           = 80          # same as from_port
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_https" {
-  security_group_id = ""
-  description       = ""
-  cidr_ipv4         = ""   # from anywhere
-  ip_protocol       = ""
-  from_port         = ""   # HTTPS's port
-  to_port           = ""
+  security_group_id = aws_security_group.alb.id
+  description       = "HTTPS from anywhere"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
-  security_group_id            = ""   # the load balancer's group
-  description                  = ""
-  referenced_security_group_id = ""   # the app group: traffic may go only there
-  ip_protocol                  = ""
-  from_port                    = ""   # the port nginx listens on
-  to_port                      = ""
+  security_group_id            = aws_security_group.alb.id # the load balancer's group
+  description                  = "The ALB may only talk to nginx"
+  referenced_security_group_id = aws_security_group.app.id # the app group: traffic may go only there
+  ip_protocol                  = "tcp"
+  from_port                    = 80 # the port nginx listens on
+  to_port                      = 80
 }
 
 # ================= App (nginx) security group =================
 resource "aws_security_group" "app" {
-  name        = ""   # "<name prefix>-app-sg"
-  description = ""
-  vpc_id      = ""
+  name        = "${local.name_prefix}-app-sg"      # "<name prefix>-app-sg"
+  description = "App: HTTP from the load balancer" # what this group allows
+  vpc_id      = aws_vpc.main.id                    # the VPC's id
 
   tags = {
-    Name = ""
+    Name = "${local.name_prefix}-app-sg"
   }
 }
 
 resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
-  security_group_id            = ""   # the app group
-  description                  = ""
-  referenced_security_group_id = ""   # only the load balancer's group may come in
-  ip_protocol                  = ""
-  from_port                    = ""
-  to_port                      = ""
+  security_group_id            = aws_security_group.app.id                 # the app group
+  description                  = "nginx accepts only the ALB HTTP traffic" # what this rule allows
+  referenced_security_group_id = aws_security_group.alb.id                 # only the load balancer's group may come in
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
 }
 
 resource "aws_vpc_security_group_egress_rule" "app_https" {
-  security_group_id = ""
-  description       = ""   # what the servers reach on this port
-  cidr_ipv4         = ""   # anywhere
-  ip_protocol       = ""
-  from_port         = ""   # HTTPS's port
-  to_port           = ""
+  security_group_id = aws_security_group.app.id
+  description       = "HTTPS to anywhere" # what the servers reach on this port
+  cidr_ipv4         = "0.0.0.0/0"         # anywhere
+  ip_protocol       = "tcp"
+  from_port         = 443 # HTTPS's port
+  to_port           = 443
 }
 
 resource "aws_vpc_security_group_egress_rule" "app_http" {
-  security_group_id = ""
-  description       = ""
-  cidr_ipv4         = ""   # anywhere
-  ip_protocol       = ""
-  from_port         = ""   # HTTP's port
-  to_port           = ""
+  security_group_id = aws_security_group.app.id
+  description       = "Ubuntu’s apt mirrors"
+  cidr_ipv4         = "0.0.0.0/0" # anywhere
+  ip_protocol       = "tcp"
+  from_port         = 80 # HTTP's port
+  to_port           = 80
 }
 
-==== AND DELETE THIS LINE ==== */
