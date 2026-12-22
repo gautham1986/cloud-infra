@@ -1,6 +1,6 @@
-# Assessment 1: practice build
+# Assessment : practice build
 
-An empty copy of the Assessment 1 project. Every resource block is here, but every value is blank, so you can type the whole stack in yourself, one step at a time, following the **Assessment 1 step-by-step build guide**.
+An empty copy of the Assessment  project. Every resource block is here, but every value is blank, so you can type the whole stack in yourself, one step at a time, following the **Assessment 1 step-by-step build guide**.
 
 ## How the files work
 
