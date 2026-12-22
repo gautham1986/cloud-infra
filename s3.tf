@@ -1,38 +1,32 @@
 # =============================================================================
 # STEP 7 · s3.tf · the bucket that holds the website
-#
-# This file is switched OFF. To switch it ON, delete the line that starts
-# with "/* ====" below and the line that ends with "==== */" at the bottom.
-# Switch on iam.tf in the same step.
-# =============================================================================
-/* ==== DELETE THIS LINE TO SWITCH THE FILE ON ====
+
 
 # ---------- Bucket for the static site ----------
 resource "aws_s3_bucket" "site" {
-  bucket        = ""   # globally unique: "<name prefix>-site-<account ID>"
-  force_destroy = ""   # true lets destroy delete it while it still holds files
+  bucket        = "${local.name_prefix}-site-${data.aws_caller_identity.current.account_id}" # globally unique: "<name prefix>-site-<account ID>"
+  force_destroy = true                                                                       # true lets destroy delete it while it still holds files
 
   tags = {
-    Name = ""   # "<name prefix>-site"
+    Name = "${local.name_prefix}-site" # "<name prefix>-site"
   }
 }
 
 resource "aws_s3_bucket_public_access_block" "site" {
-  bucket                  = ""   # the bucket's id
-  block_public_acls       = ""   # true or false
-  block_public_policy     = ""   # true or false
-  ignore_public_acls      = ""   # true or false
-  restrict_public_buckets = ""   # true or false
+  bucket                  = aws_s3_bucket.site.id # the bucket's id
+  block_public_acls       = true                  # true or false
+  block_public_policy     = true                  # true or false
+  ignore_public_acls      = true                  # true or false
+  restrict_public_buckets = true                  # true or false
 }
 
 # ---------- Upload every file in ./site ----------
 resource "aws_s3_object" "site" {
-  for_each = []   # every file under the site folder: the fileset() function
+  for_each = fileset("${path.module}/site", "**") # every file under the site folder: the fileset() function
 
-  bucket = ""   # the bucket's id
-  key    = ""   # the file's name in the bucket: each.value
-  source = ""   # the file on disk: "<this folder>/site/<file name>"
-  etag   = ""   # the file's MD5 hash, so changes get uploaded: filemd5()
+  bucket = aws_s3_bucket.site.id                        # the bucket's id
+  key    = each.value                                   # the file's name in the bucket: each.value
+  source = "${path.module}/site/${each.value}"          # the file on disk: "<this folder>/site/<file name>"
+  etag   = filemd5("${path.module}/site/${each.value}") # the file's MD5 hash, so changes get uploaded: filemd5()
 }
 
-==== AND DELETE THIS LINE ==== */

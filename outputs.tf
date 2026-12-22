@@ -5,7 +5,7 @@
 
 # ---------- Step 3 ----------
 output "account_id" {
-  description = "The AWS account Terraform is using"          # one line: what this value is
+  description = "The AWS account Terraform is using"        # one line: what this value is
   value       = data.aws_caller_identity.current.account_id # the account ID from the caller identity lookup
 }
 

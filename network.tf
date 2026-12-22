@@ -4,54 +4,54 @@
 
 # ---------- VPC ----------
 resource "aws_vpc" "main" {
-  cidr_block           = var.vpc_cidr   # the VPC's address range (an input)
-  enable_dns_support   = "true"   # true or false
-  enable_dns_hostnames = "true"   # true or false
+  cidr_block           = var.vpc_cidr # the VPC's address range (an input)
+  enable_dns_support   = "true"       # true or false
+  enable_dns_hostnames = "true"       # true or false
 
   tags = {
-    Name = "${local.name_prefix}-vpc"   
+    Name = "${local.name_prefix}-vpc"
   }
 }
 
 # ---------- Internet gateway ----------
 
 resource "aws_internet_gateway" "main" {
- vpc_id = aws_vpc.main.id
- tags = {
- Name = "${local.name_prefix}-igw"
- }
+  vpc_id = aws_vpc.main.id
+  tags = {
+    Name = "${local.name_prefix}-igw"
+  }
 }
 resource "aws_subnet" "frontend" {
- count = length(var.frontend_subnet_cidrs)
- vpc_id = aws_vpc.main.id
- cidr_block = var.frontend_subnet_cidrs[count.index]
- availability_zone = local.azs[count.index]
- tags = {
- Name = "${local.name_prefix}-frontend-${local.azs[count.index]}"
- Tier = "frontend"
- }
+  count             = length(var.frontend_subnet_cidrs)
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.frontend_subnet_cidrs[count.index]
+  availability_zone = local.azs[count.index]
+  tags = {
+    Name = "${local.name_prefix}-frontend-${local.azs[count.index]}"
+    Tier = "frontend"
+  }
 }
 
 
 resource "aws_subnet" "backend" {
-  count = length(var.frontend_subnet_cidrs)
- vpc_id = aws_vpc.main.id
- cidr_block = var.frontend_subnet_cidrs[count.index]
- availability_zone = local.azs[count.index]
- tags = {
- Name = "${local.name_prefix}-backend-${local.azs[count.index]}"
- Tier = "backend"
- }
+  count             = length(var.frontend_subnet_cidrs)
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.frontend_subnet_cidrs[count.index]
+  availability_zone = local.azs[count.index]
+  tags = {
+    Name = "${local.name_prefix}-backend-${local.azs[count.index]}"
+    Tier = "backend"
+  }
 }
 
 resource "aws_subnet" "database" {
-  count = length(var.frontend_subnet_cidrs)
- vpc_id = aws_vpc.main.id
- cidr_block = var.frontend_subnet_cidrs[count.index]
- availability_zone = local.azs[count.index]
- tags = {
- Name = "${local.name_prefix}-database-${local.azs[count.index]}"
- Tier = "database"
- }
+  count             = length(var.frontend_subnet_cidrs)
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.frontend_subnet_cidrs[count.index]
+  availability_zone = local.azs[count.index]
+  tags = {
+    Name = "${local.name_prefix}-database-${local.azs[count.index]}"
+    Tier = "database"
+  }
 }
 
