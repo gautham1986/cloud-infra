@@ -1,14 +1,23 @@
-name: Deploy 3-Tier Practice Stack
+name: Deploy & Destroy 3-Tier Practice Stack
 
 on:
   push:
     branches:
       - master
-  workflow_dispatch:   # Allows manual "Run workflow" button in GitHub Actions tab
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Choose Terraform action (apply = create, destroy = delete all)"
+        required: true
+        default: "apply"
+        type: choice
+        options:
+          - apply
+          - destroy
 
 jobs:
   terraform:
-    name: Terraform Plan & Apply
+    name: Terraform (${{ github.event.inputs.action || 'apply' }})
     runs-on: ubuntu-latest
 
     steps:
@@ -41,15 +50,18 @@ jobs:
           bootstrap_with_user_data = true
           EOF
 
-      - name: 5. Terraform Init (Connects to S3 Backend)
+      - name: 5. Terraform Init
         run: terraform init
 
       - name: 6. Terraform Validate
         run: terraform validate
 
-      - name: 7. Terraform Plan
-        run: terraform plan -no-color
+      - name: 7. Terraform Plan & Apply (Create Infrastructure)
+        if: ${{ github.event.inputs.action != 'destroy' }}
+        run: |
+          terraform plan -no-color
+          terraform apply -auto-approve
 
-      - name: 8. Terraform Apply
-        run: terraform apply -auto-approve
-
+      - name: 8. Terraform Destroy (Tear Down Infrastructure)
+        if: ${{ github.event.inputs.action == 'destroy' }}
+        run: terraform destroy -auto-approve
