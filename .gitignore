@@ -21,3 +21,5 @@ crash*.log
 *.key
 id_rsa*
 tfplan
+!terraform.tfvars
+

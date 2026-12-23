@@ -1,62 +1,60 @@
 # =============================================================================
 # STEP 8 · compute.tf · three nginx servers, one per backend subnet
-#
-# This file is switched OFF. To switch it ON, delete the line that starts
-# with "/* ====" below and the line that ends with "==== */" at the bottom.
-# Fill in scripts/user_data.sh.tftpl in the same step.
-# COST: the instances bill by the hour beyond the free tier.
-# =============================================================================
-/* ==== DELETE THIS LINE TO SWITCH THE FILE ON ====
+
 
 # ---------- Latest Ubuntu 24.04 image from Canonical ----------
 data "aws_ami" "ubuntu" {
-  most_recent = ""   # true: take the newest match
-  owners      = []   # Canonical's AWS account ID
+  most_recent = "true"           # true: take the newest match
+  owners      = ["099720109477"] # Canonical's AWS account ID
 
   filter {
-    name   = ""   # filter on the image's name
-    values = []   # the Ubuntu 24.04 amd64 name pattern, ending in *
+    name   = "name"                                                          # filter on the image's name
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"] # the Ubuntu 24.04 amd64 name pattern, ending in *
   }
 
   filter {
-    name   = ""   # filter on the virtualization type
-    values = []   # hvm
+    name   = "virtualization-type" # filter on the virtualization type
+    values = ["hvm"]               # hvm
   }
 }
 
 # ---------- 3 nginx instances, one per backend subnet ----------
 resource "aws_instance" "app" {
-  count = ""   # one per backend subnet
+  count = length(aws_subnet.backend) # one per backend subnet
 
-  ami                         = ""   # the image ID from the lookup above
-  instance_type               = ""   # an input
-  subnet_id                   = ""   # this copy's backend subnet id
-  vpc_security_group_ids      = []   # the app security group's id
-  iam_instance_profile        = ""   # the instance profile's NAME
-  associate_public_ip_address = ""   # true or false: should it get a public IP?
+  ami                         = data.aws_ami.ubuntu.id             # the image ID from the lookup above
+  instance_type               = var.instance_type                  # an input
+  subnet_id                   = aws_subnet.backend[count.index].id # this copy's backend subnet id
+  vpc_security_group_ids      = [aws_security_group.app.id]        # the app security group's id
+  iam_instance_profile        = aws_iam_instance_profile.app.name  # the instance profile's NAME
+  associate_public_ip_address = false                              # true or false: should it get a public IP?
 
   metadata_options {
-    http_tokens = ""   # "required" turns on IMDSv2 only
+    http_tokens = "required" # "required" turns on IMDSv2 only
   }
 
   root_block_device {
-    volume_type = ""   # the current general-purpose SSD type
-    encrypted   = ""   # true or false
+    volume_type = "gp3"  # the current general-purpose SSD type
+    encrypted   = "true" # true or false
   }
 
-  user_data                   = ""   # if the bootstrap input is true: templatefile() of the script with bucket and region; otherwise null
-  user_data_replace_on_change = ""   # true: a changed script means new instances
+  user_data = var.bootstrap_with_user_data ? templatefile("${path.module}/scripts/user_data.sh.tftpl", {
+    bucket = aws_s3_bucket.site.bucket
+    region = var.region
+  }) : null
+  # if the bootstrap input is true: templatefile() of the script with bucket and region; otherwise null
+  user_data_replace_on_change = "true" # true: a changed script means new instances
 
   tags = {
-    Name = ""   # "<name prefix>-nginx-<this copy's AZ>"
-    Role = ""   # nginx (Ansible finds the servers by this tag)
+    Name = "{local.name_prefix}-nginx-${local.azs[count.index]}" # "<name prefix>-nginx-<this copy's AZ>"
+    Role = "nginx"                                               # nginx (Ansible finds the servers by this tag)
   }
 
-  depends_on = []   # the backend route table links, the NAT gateway, the S3 endpoint
+  depends_on = [aws_route_table_association.backend, aws_nat_gateway.main, aws_vpc_endpoint.s3] # the backend route table links, the NAT gateway, the S3 endpoint
 
   lifecycle {
-    ignore_changes = []   # the image: don't rebuild when a newer Ubuntu appears
+    ignore_changes = [ami] # the image: don't rebuild when a newer Ubuntu appears
   }
 }
 
-==== AND DELETE THIS LINE ==== */
+

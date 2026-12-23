@@ -16,14 +16,14 @@ output "caller_arn" {
 
 # ---------- Step 7 ----------
 output "site_bucket" {
-  description = ""
-  value       = "" # the site bucket's name
+  description = "S3 bucket holding the website"
+  value       = aws_s3_bucket.site.bucket # the site bucket's name
 }
 
 # ---------- Step 8 ----------
 output "instance_ids" {
-  description = ""
-  value       = "" # the ID of every nginx instance, as a list
+  description = "IDs of the nginx instances"
+  value       = aws_instance.app[*].id # the ID of every nginx instance, as a list
 }
 
 # ---------- Step 9 ----------
@@ -35,11 +35,11 @@ output "certificate_arn" {
 # ---------- Step 10 ----------
 output "alb_dns_name" {
   description = ""
-  value       = "" # the load balancer's DNS name
+  value       = aws_lb.main.dns_name # the load balancer's DNS name
 }
 
 output "alb_url" {
   description = ""
-  value       = "" # "https://" followed by the DNS name
+  value       = "https://${aws_lb.main.dns_name}" # "https://" followed by the DNS name
 }
 
