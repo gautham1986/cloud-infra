@@ -46,7 +46,7 @@ variable "instance_type" {
 variable "bootstrap_with_user_data" {
   description = "user-data installation done in ci/cd pipeline" # true = the boot script installs nginx; false = Ansible does
   type        = bool                                            # true or false
-  default     = false                                           # the value used when terraform.tfvars doesn't set one
+  default     = true                                            # the value used when terraform.tfvars doesn't set one
 }
 
 variable "acm_certificate_arn" {
