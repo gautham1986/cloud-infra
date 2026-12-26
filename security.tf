@@ -52,9 +52,9 @@ resource "aws_security_group" "app" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
-  security_group_id            = aws_security_group.app.id                 # the app group
-  description                  = "nginx accepts only the ALB HTTP traffic" # what this rule allows
-  referenced_security_group_id = aws_security_group.alb.id                 # only the load balancer's group may come in
+  security_group_id            = aws_security_group.app.id                              # the app group
+  description                  = "nginx accepts only the ALB HTTP traffic with port 80" # what this rule allows
+  referenced_security_group_id = aws_security_group.alb.id                              # only the load balancer's group may come in
   ip_protocol                  = "tcp"
   from_port                    = 80
   to_port                      = 80

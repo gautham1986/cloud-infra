@@ -45,9 +45,9 @@ resource "aws_subnet" "backend" {
 }
 
 resource "aws_subnet" "database" {
-  count             = length(var.database_subnet_cidrs)
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = var.database_subnet_cidrs[count.index]
+  count      = length(var.database_subnet_cidrs)
+  vpc_id     = aws_vpc.main.id
+  cidr_block = var.database_subnet_cidrs[count.index]
 
   availability_zone = local.azs[count.index]
   tags = {

@@ -37,6 +37,18 @@ data "aws_iam_policy_document" "site_read" {
     actions   = ["s3:GetObject"]                # reading files
     resources = ["${aws_s3_bucket.site.arn}/*"] # the files INSIDE the bucket: its ARN plus a slash and an asterisk
   }
+
+  statement {
+    sid       = "ReadArtifactsBucket"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.artifacts.arn]
+  }
+
+  statement {
+    sid       = "DownloadArtifactsAndSsmStaging"
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["${aws_s3_bucket.artifacts.arn}/*"]
+  }
 }
 
 resource "aws_iam_role_policy" "site_read" {

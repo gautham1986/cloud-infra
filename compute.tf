@@ -1,10 +1,6 @@
-# =============================================================================
-# STEP 8 · compute.tf · three nginx servers, one per backend subnet
-
-
 # ---------- Latest Ubuntu 24.04 image from Canonical ----------
 data "aws_ami" "ubuntu" {
-  most_recent = "true"           # true: take the newest match
+  most_recent = true             # true: take the newest match
   owners      = ["099720109477"] # Canonical's AWS account ID
 
   filter {
@@ -18,43 +14,77 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# ---------- 3 nginx instances, one per backend subnet ----------
-resource "aws_instance" "app" {
-  count = length(aws_subnet.backend) # one per backend subnet
+# ---------- Launch Template (Server Blueprint for ASG) ----------
+resource "aws_launch_template" "app" {
+  name_prefix   = "${local.name_prefix}-lt-"
+  image_id      = data.aws_ami.ubuntu.id
+  instance_type = var.instance_type
 
-  ami                         = data.aws_ami.ubuntu.id             # the image ID from the lookup above
-  instance_type               = var.instance_type                  # an input
-  subnet_id                   = aws_subnet.backend[count.index].id # this copy's backend subnet id
-  vpc_security_group_ids      = [aws_security_group.app.id]        # the app security group's id
-  iam_instance_profile        = aws_iam_instance_profile.app.name  # the instance profile's NAME
-  associate_public_ip_address = false                              # true or false: should it get a public IP?
+  iam_instance_profile {
+    name = aws_iam_instance_profile.app.name
+  }
+
+  network_interfaces {
+    associate_public_ip_address = false
+    security_groups             = [aws_security_group.app.id]
+  }
 
   metadata_options {
     http_tokens = "required" # "required" turns on IMDSv2 only
   }
 
-  root_block_device {
-    volume_type = "gp3"  # the current general-purpose SSD type
-    encrypted   = "true" # true or false
+  block_device_mappings {
+    device_name = "/dev/sda1"
+    ebs {
+      volume_type = "gp3"
+      volume_size = 8
+      encrypted   = true
+    }
   }
 
-  user_data = var.bootstrap_with_user_data ? templatefile("${path.module}/scripts/user_data.sh.tftpl", {
+  user_data = var.bootstrap_with_user_data ? base64encode(templatefile("${path.module}/scripts/user_data.sh.tftpl", {
     bucket = aws_s3_bucket.site.bucket
     region = var.region
-  }) : null
-  # if the bootstrap input is true: templatefile() of the script with bucket and region; otherwise null
-  user_data_replace_on_change = "true" # true: a changed script means new instances
+  })) : null
 
-  tags = {
-    Name = "{local.name_prefix}-nginx-${local.azs[count.index]}" # "<name prefix>-nginx-<this copy's AZ>"
-    Role = "nginx"                                               # nginx (Ansible finds the servers by this tag)
+  tag_specifications {
+    resource_type = "instance"
+    tags = merge(local.common_tags, {
+      Name = "${local.name_prefix}-nginx"
+      Role = "nginx" # Ansible finds the servers by this tag
+    })
   }
 
-  depends_on = [aws_route_table_association.backend, aws_nat_gateway.main, aws_vpc_endpoint.s3] # the backend route table links, the NAT gateway, the S3 endpoint
-
   lifecycle {
-    ignore_changes = [ami] # the image: don't rebuild when a newer Ubuntu appears
+    create_before_destroy = true
+    ignore_changes        = [image_id]
   }
 }
 
+# ---------- Auto Scaling Group (3 nginx servers across backend subnets) ----------
+resource "aws_autoscaling_group" "app" {
+  name                = "${local.name_prefix}-asg"
+  min_size            = 2
+  desired_capacity    = 3
+  max_size            = 5
+  vpc_zone_identifier = aws_subnet.backend[*].id
+  target_group_arns   = [aws_lb_target_group.app.arn]
 
+  health_check_type         = "ELB"
+  health_check_grace_period = 300
+
+  launch_template {
+    id      = aws_launch_template.app.id
+    version = "$Latest"
+  }
+
+  instance_refresh {
+    strategy = "Rolling"
+  }
+
+  depends_on = [
+    aws_route_table_association.backend,
+    aws_nat_gateway.main,
+    aws_vpc_endpoint.s3
+  ]
+}

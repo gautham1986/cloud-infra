@@ -21,11 +21,11 @@ output "site_bucket" {
 }
 
 # ---------- Step 8 ----------
-output "instance_ids" {
+/*output "instance_ids" {
   description = "IDs of the nginx instances"
   value       = aws_instance.app[*].id # the ID of every nginx instance, as a list
 }
-
+*/
 # ---------- Step 9 ----------
 output "certificate_arn" {
   description = ""

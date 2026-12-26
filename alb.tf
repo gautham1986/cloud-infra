@@ -16,15 +16,13 @@ resource "aws_lb" "main" {
   }
 }
 
-# ---------- Target group: where traffic goes, and how health is checked ----------
 resource "aws_lb_target_group" "app" {
-  name                 = "${local.name_prefix}-tg" # "<name prefix>-tg"
-  port                 = "80"                      # the port nginx listens on
-  protocol             = "HTTP"                    # plain web traffic
-  vpc_id               = aws_vpc.main.id           # the VPC's id
-  target_type          = "instance"                # targets are EC2 instances
-  deregistration_delay = "30"                      # seconds to let a leaving server finish its requests
-
+  #  name                 = "${local.name_prefix}-tg" # "<name prefix>-tg"
+  port                 = "80"            # the port nginx listens on
+  protocol             = "HTTP"          # plain web traffic
+  vpc_id               = aws_vpc.main.id # the VPC's id
+  target_type          = "instance"      # targets are EC2 instances
+  deregistration_delay = "30"            # seconds to let a leaving server finish its requests
   health_check {
     path                = "/"   # the page to request
     matcher             = "200" # the status code that means healthy
@@ -37,13 +35,6 @@ resource "aws_lb_target_group" "app" {
   tags = {
     Name = "${local.name_prefix}-tg"
   }
-}
-
-resource "aws_lb_target_group_attachment" "app" {
-  count            = length(aws_instance.app)         # one per instance
-  target_group_arn = aws_lb_target_group.app.arn      # the target group's ARN
-  target_id        = aws_instance.app[count.index].id # this copy's instance id
-  port             = "80"                             # the port nginx listens on
 }
 
 # ---------- Port 80: redirect everything to HTTPS ----------
