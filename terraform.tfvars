@@ -4,7 +4,7 @@
 
 
 # Defaults from variables.tf
-bootstrap_with_user_data = false
+bootstrap_with_user_data = true
 acm_certificate_arn      = ""
 
 # Sample values (no default in variables.tf)

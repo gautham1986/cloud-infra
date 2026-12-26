@@ -28,12 +28,12 @@ snap install aws-cli --classic
 #    (aws s3 sync from s3://${bucket} to /var/www/html, deleting extra files,
 #     using --region ${region})
 # 3. Copy the site now
-/snap/bin/aws s3 sync "s3://${bucket}" /var/www/html --delete --region"${region}" 
+/snap/bin/aws s3 sync "s3://${bucket}" /var/www/html --delete --region "${region}"
 
 # 4. Repeat that copy every 5 minutes with a cron file
 #    (write a line into /etc/cron.d/site-sync)
 # 4. And every 5 minutes
 cat > /etc/cron.d/site-sync <<'EOF'
-*/5 * * * * root /snap/bin/aws s3 sync s3://${bucket} /var/www/html --delete--region ${region} --only-show-errors
+*/5 * * * * root /snap/bin/aws s3 sync s3://${bucket} /var/www/html --delete --region ${region} --only-show-errors
 EOF
 

@@ -17,7 +17,7 @@ resource "aws_nat_gateway" "main" {
   subnet_id     = aws_subnet.frontend[0].id # the FIRST frontend subnet's id: copy [0]
 
   tags = {
-    Name = "" # "<name prefix>-nat"
+    Name = "${local.name_prefix}-nat" # "<name prefix>-nat"
   }
 
   depends_on = [aws_internet_gateway.main] # the internet gateway: it must exist first
@@ -56,7 +56,7 @@ resource "aws_route_table" "backend" {
   }
 
   tags = {
-    Name = "" # "<name prefix>-rt-backend"
+    Name = "${local.name_prefix}-rt-backend" # "<name prefix>-rt-backend"
   }
 }
 

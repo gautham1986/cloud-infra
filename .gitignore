@@ -7,19 +7,11 @@
 *.key
 id_rsa*
 .terraform/
-*.tfstate
 *.tfstate.*
+*.tfstate
+tfplan
 *.tfplan
 crash*.log
-
-# Local Terraform inputs and credentials
-*.tfvars
-*.tfvars.json
-.env
-.env.*
-*.pem
-*.key
-id_rsa*
-tfplan
+terraform.tfstate.backup
 !terraform.tfvars
 

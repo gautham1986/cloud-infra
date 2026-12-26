@@ -28,18 +28,18 @@ output "site_bucket" {
 */
 # ---------- Step 9 ----------
 output "certificate_arn" {
-  description = ""
-  value       = "" # the certificate the HTTPS listener uses (a computed value)
+  description = "The certificate the HTTPS listener uses"
+  value       = local.certificate_arn # the certificate the HTTPS listener uses (a computed value)
 }
 
 # ---------- Step 10 ----------
 output "alb_dns_name" {
-  description = ""
+  description = "DNS name of the load balancer"
   value       = aws_lb.main.dns_name # the load balancer's DNS name
 }
 
 output "alb_url" {
-  description = ""
+  description = "URL to open the site over HTTPS"
   value       = "https://${aws_lb.main.dns_name}" # "https://" followed by the DNS name
 }
 

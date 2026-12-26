@@ -56,11 +56,11 @@ resource "aws_lb_listener" "http" {
 
 # ---------- Port 443: decrypt HTTPS, forward plain HTTP to nginx ----------
 resource "aws_lb_listener" "https" {
-  load_balancer_arn = aws_lb.main.arn                        # the load balancer's ARN
-  port              = "443"                                  # HTTPS's port
-  protocol          = "HTTPS"                                # HTTPS
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"  # TLS 1.2 and 1.3 only: ELBSecurityPolicy-TLS13-1-2-2021-06
-  certificate_arn   = aws_acm_certificate.self_signed[0].arn # the computed certificate value from tls.tf
+  load_balancer_arn = aws_lb.main.arn                       # the load balancer's ARN
+  port              = "443"                                 # HTTPS's port
+  protocol          = "HTTPS"                               # HTTPS
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06" # TLS 1.2 and 1.3 only: ELBSecurityPolicy-TLS13-1-2-2021-06
+  certificate_arn   = local.certificate_arn                 # the computed certificate value from tls.tf
 
   default_action {
     type             = "forward"                   # pass the request on
