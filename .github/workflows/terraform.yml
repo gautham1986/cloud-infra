@@ -3,7 +3,7 @@ name: Deploy & Destroy 3-Tier Practice Stack
 on:
   push:
     branches:
-      - master
+      - master            # mee branch main aite ikkada main ani rayandi
   workflow_dispatch:
     inputs:
       action:
@@ -14,7 +14,8 @@ on:
         options:
           - apply
           - destroy
-concurrency:                      
+
+concurrency:
   group: terraform
   cancel-in-progress: false
 
@@ -39,24 +40,18 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-north-1
 
-      - name: 4. Generate terraform.tfvars
-        run: |
-          cat <<EOF > terraform.tfvars
-          bootstrap_with_user_data = true
-          EOF
-
-      - name: 5. Terraform Init
+      - name: 4. Terraform Init
         run: terraform init
 
-      - name: 6. Terraform Validate
+      - name: 5. Terraform Validate
         run: terraform validate
 
-      - name: 7. Terraform Plan & Apply (Create Infrastructure)
+      - name: 6. Terraform Plan & Apply
         if: ${{ github.event.inputs.action != 'destroy' }}
         run: |
           terraform plan -no-color
           terraform apply -auto-approve
 
-      - name: 8. Terraform Destroy (Tear Down Infrastructure)
+      - name: 7. Terraform Destroy
         if: ${{ github.event.inputs.action == 'destroy' }}
         run: terraform destroy -auto-approve
