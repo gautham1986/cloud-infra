@@ -43,3 +43,11 @@ output "alb_url" {
   value       = "https://${aws_lb.main.dns_name}" # "https://" followed by the DNS name
 }
 
+output "github_role_arn" {
+  value = aws_iam_role.github.arn
+}
+
+output "artifacts_bucket" {
+  value = aws_s3_bucket.artifacts.bucket
+}
+

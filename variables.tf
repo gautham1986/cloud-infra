@@ -55,4 +55,8 @@ variable "acm_certificate_arn" {
   default     = "" # empty text, so the self-signed certificate is used
 }
 
+variable "github_repo" {
+  description = "GitHub repo allowed to deploy, as owner/name"
+  type        = string
+}
 
