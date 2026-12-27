@@ -47,13 +47,7 @@ data "aws_iam_policy_document" "github_deploy" {
     actions   = ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations"]
     resources = ["*"]
   }
-}
 
-resource "aws_iam_role_policy" "github_deploy" {
-  name   = "${local.name_prefix}-github-deploy"
-  role   = aws_iam_role.github.id
-  policy = data.aws_iam_policy_document.github_deploy.json
-}
   statement {
     actions   = ["ecr:GetAuthorizationToken"]
     resources = ["*"]
@@ -75,4 +69,9 @@ resource "aws_iam_role_policy" "github_deploy" {
     actions   = ["ecs:UpdateService", "ecs:DescribeServices"]
     resources = [aws_ecs_service.app.id]
   }
-  
+}
+resource "aws_iam_role_policy" "github_deploy" {
+  name   = "${local.name_prefix}-github-deploy"
+  role   = aws_iam_role.github.id
+  policy = data.aws_iam_policy_document.github_deploy.json
+}
