@@ -54,3 +54,25 @@ resource "aws_iam_role_policy" "github_deploy" {
   role   = aws_iam_role.github.id
   policy = data.aws_iam_policy_document.github_deploy.json
 }
+  statement {
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  statement {
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:InitiateLayerUpload",
+      "ecr:UploadLayerPart",
+      "ecr:CompleteLayerUpload",
+      "ecr:PutImage"
+    ]
+    resources = [for repo in aws_ecr_repository.app : repo.arn]
+  }
+
+  statement {
+    actions   = ["ecs:UpdateService", "ecs:DescribeServices"]
+    resources = [aws_ecs_service.app.id]
+  }
+  
